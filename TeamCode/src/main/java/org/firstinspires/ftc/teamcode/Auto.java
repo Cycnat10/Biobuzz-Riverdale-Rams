@@ -14,10 +14,10 @@ public class Auto extends LinearOpMode {
     private DcMotorEx Shooter;
     private DcMotorEx turret;
     private DcMotor intake;
-    private DcMotor LFront;
-    private DcMotor RFront;
-    private DcMotor LBack;
-    private DcMotor RBack;
+    private DcMotor lf;
+    private DcMotor rf;
+    private DcMotor lr;
+    private DcMotor rr;
     private DcMotor Transfer;
 
     @Override
@@ -26,29 +26,29 @@ public class Auto extends LinearOpMode {
         //Servos
         //Motors
         intake = hardwareMap.get(DcMotor.class, "intake");
-        LFront = hardwareMap.get(DcMotor.class, "leftfront");
-        RFront = hardwareMap.get(DcMotor.class, "rightfront");
-        LBack = hardwareMap.get(DcMotor.class, "leftback");
-        RBack = hardwareMap.get(DcMotor.class, "rightback");
+        lf = hardwareMap.get(DcMotor.class, "leftfront");
+        rf = hardwareMap.get(DcMotor.class, "rightfront");
+        lr = hardwareMap.get(DcMotor.class, "leftback");
+        rr = hardwareMap.get(DcMotor.class, "rightback");
         turret = hardwareMap.get(DcMotorEx.class, "turret");
         Shooter = hardwareMap.get(DcMotorEx.class, "Shooter");
         Transfer = hardwareMap.get(DcMotor.class, "Transfer");
 
-        LFront.setDirection(DcMotor.Direction.FORWARD);
-        LBack.setDirection(DcMotor.Direction.FORWARD);
-        RFront.setDirection(DcMotor.Direction.REVERSE);
-        RBack.setDirection(DcMotor.Direction.REVERSE);
+        lf.setDirection(DcMotor.Direction.FORWARD);
+        lr.setDirection(DcMotor.Direction.FORWARD);
+        rf.setDirection(DcMotor.Direction.REVERSE);
+        rr.setDirection(DcMotor.Direction.REVERSE);
 
         waitForStart();
-            LFront.setPower(0.5);
-            LBack.setPower(0.5);
-            RFront.setPower(0.5);
-            RBack.setPower(0.5);
+            lf.setPower(0.5);
+            lr.setPower(0.5);
+            rf.setPower(0.5);
+            rr.setPower(0.5);
             sleep(200);
-            LFront.setPower(0);
-            LBack.setPower(0);
-            RFront.setPower(0);
-            RBack.setPower(0);
+            lf.setPower(0);
+            lr.setPower(0);
+            rf.setPower(0);
+            rr.setPower(0);
     }
 
     }

@@ -7,7 +7,9 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+import com.qualcomm.robotcore.hardware.Servo;
 
 @TeleOp(name="TeleopBlue", group="Linear OpMode")
 public class TeleopBlue extends LinearOpMode {
@@ -24,10 +26,13 @@ public class TeleopBlue extends LinearOpMode {
     private DcMotor RBack;
     private DcMotor Transfer;
 
+    private Servo JohnServo;
+
     @Override
     public void runOpMode() throws InterruptedException {
         //References to Electronics
         //Servos
+        JohnServo = hardwareMap.get(Servo.class, "JohnServo");
         //Motors
         intake = hardwareMap.get(DcMotor.class, "intake");
         LFront = hardwareMap.get(DcMotor.class, "leftfront");
@@ -51,6 +56,9 @@ public class TeleopBlue extends LinearOpMode {
         boolean TurretLeft = false;
         boolean TurretRight = false;
         boolean TurretStop = true;
+        boolean turretdirection = true;
+//        true means forward
+        int turretposition = turret.getCurrentPosition();
         //Modes
         String driveMode = "FAST";
         //Numbers
@@ -85,7 +93,15 @@ public class TeleopBlue extends LinearOpMode {
                             autoAiming = true;
                             //Auto Aiming Code
                             if (autoAiming) {
-                                if (x > 1.1) {
+                                if (turretposition > 0.9 || turretposition < -0.9) {
+                                    if (turretdirection) {
+                                        turret.setDirection(DcMotor.Direction.REVERSE);
+                                        turretdirection = false;
+                                    } else if (!turretdirection) {
+                                        turret.setDirection(DcMotorSimple.Direction.FORWARD);
+                                        turretdirection = true;
+                                    }
+                                } else if (x > 1.1) {
                                     TurretLeft(turret);
                                 } else if (x < -1.1) {
                                     TurretRight(turret);
@@ -104,28 +120,47 @@ public class TeleopBlue extends LinearOpMode {
                 //Stops if there is no April Tag
                 TurretStop(turret);
                 autoAiming = false;
-            } else if (autoAiming) {
-                //Stops if there is no April Tag
-                TurretStop(turret);
-                autoAiming = false;
             } else {
                 //Manual Flywheel speed just in case ;)
                 if (gamepad2.left_trigger != 0) {
-                    velocity = 1000;
-                } else {
                     velocity = 1600;
-                }
-                //}
-                if (gamepad2.dpad_left) {
-                    turret.setPower(-0.4);
-                } else if (gamepad2.dpad_right) {
-                    turret.setPower(0.4);
                 } else {
-                    turret.setPower(0);
+                    velocity = 1000;
                 }
+                if (turretdirection) {
+                    if (gamepad2.dpad_left) {
+                        turret.setPower(-0.4);
+                    } else if (gamepad2.dpad_right) {
+                        turret.setPower(0.4);
+                    } else {
+                        turret.setPower(0);
+                    }
+                }
+                if (!turretdirection) {
+                    if (gamepad2.dpad_left) {
+                        turret.setPower(0.4);
+                    } else if (gamepad2.dpad_right) {
+                        turret.setPower(-0.4);
+                    } else {
+                        turret.setPower(0);
+                    }
+                }
+            }
+            if (gamepad2.right_trigger != 0) {
+                JohnServo.setPosition(1);
+            } else {
+                JohnServo.setPosition(0);
+            }
+            if (gamepad2.right_bumper) {
+                Transfer.setPower(0.75);
+            } else if (gamepad2.left_bumper) {
+                Transfer.setPower(-0.75);
+            } else {
+                Transfer.setPower(0);
+            }
 
 
-                //Driving
+            //Driving
 
                 //Aiming
                 if (ableToAim) {
@@ -157,17 +192,14 @@ public class TeleopBlue extends LinearOpMode {
                 //Intake
                 if (gamepad1.right_trigger > 0) {
                     intake.setPower(1);
-                    Transfer.setPower(0.75);
                 } else if (gamepad1.left_trigger > 0) {
                     intake.setPower(1);
                 } else if (gamepad1.right_bumper) {
                     intake.setPower(-1);
-                    Transfer.setPower(-0.75);
                 } else if (gamepad1.left_bumper) {
                     intake.setPower(-1);
                 } else {
                     intake.setPower(0);
-                    Transfer.setPower(0);
                 }
 
                 //Change Drive Mode
@@ -197,10 +229,9 @@ public class TeleopBlue extends LinearOpMode {
                 //Shooter
                 telemetry.addData("Velocity: ", velocity);
                 telemetry.addData("Shooter On: ", shooterOn);
-                //Drive Mode
-                telemetry.addData("Drive Mode: ", driveMode);
+                telemetry.addData("Turret Position", turretposition);
                 telemetry.update();
-            }
+
         }
     }
 

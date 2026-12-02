@@ -8,6 +8,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+import com.qualcomm.robotcore.hardware.Servo;
 
 @TeleOp(name="TeleopBlue", group="Linear OpMode")
 public class TeleopBlueNoLime extends LinearOpMode {
@@ -24,10 +25,13 @@ public class TeleopBlueNoLime extends LinearOpMode {
     private DcMotor RBack;
     private DcMotor Transfer;
 
+    private Servo JohnServo;
+
     @Override
     public void runOpMode() throws InterruptedException {
         //References to Electronics
         //Servos
+        JohnServo = hardwareMap.get(Servo.class, "JohnServo");
         //Motors
         intake = hardwareMap.get(DcMotor.class, "intake");
         LFront = hardwareMap.get(DcMotor.class, "leftfront");
@@ -42,7 +46,7 @@ public class TeleopBlueNoLime extends LinearOpMode {
         //Variables
         //Booleans
         boolean shooterOn = true;
-        boolean OnOffShooter = false;
+        boolean OnOffShooter = true;
         boolean ableToSwitchMode = true;
         boolean autoAiming = false;
         boolean ableToAim = true;
@@ -73,11 +77,11 @@ public class TeleopBlueNoLime extends LinearOpMode {
             {
                 //Manual Flywheel speed just in case ;)
                 if (gamepad2.left_trigger != 0) {
-                    velocity = 1000;
-                } else {
                     velocity = 1600;
+                } else {
+                    velocity = 1000;
                 }
-                
+
                 if (gamepad2.dpad_left) {
                     turret.setPower(-0.4);
                 } else if (gamepad2.dpad_right) {
@@ -86,36 +90,45 @@ public class TeleopBlueNoLime extends LinearOpMode {
                     turret.setPower(0);
                 }
 
-
-                //Driving
-
+//                JohnServo controls
+                if (gamepad2.right_trigger != 0) {
+                    JohnServo.setPosition(1);
+                } else {
+                    JohnServo.setPosition(0);
+                }
 
 //            //Shooter On Off
-                if (!OnOffShooter) {
+                if (OnOffShooter) {
                     if (gamepad2.x) {
-                        OnOffShooter = true;
+                        OnOffShooter = false;
                         shooterOn = !shooterOn;
                     }
                 } else {
                     if (!gamepad2.x) {
-                        OnOffShooter = false;
+                        OnOffShooter = true;
                     }
                 }
                 //Intake
                 if (gamepad1.right_trigger > 0) {
                     intake.setPower(1);
-                    Transfer.setPower(0.75);
                 } else if (gamepad1.left_trigger > 0) {
                     intake.setPower(1);
                 } else if (gamepad1.right_bumper) {
                     intake.setPower(-1);
-                    Transfer.setPower(-0.75);
                 } else if (gamepad1.left_bumper) {
                     intake.setPower(-1);
                 } else {
                     intake.setPower(0);
+                }
+
+                if (gamepad2.right_bumper) {
+                    Transfer.setPower(0.75);
+                } else if (gamepad2.left_bumper) {
+                    Transfer.setPower(-0.75);
+                } else {
                     Transfer.setPower(0);
                 }
+
 
                 //Change Drive Mode
 
